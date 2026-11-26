@@ -1,5 +1,5 @@
 ---
-description: Cut the approved design into an execution ledger (crew workflow)
+description: Cut the approved design into an execution ledger (ds-plan-loop)
 argument-hint: "[scope]"
 ---
-/skill:crew-plan $ARGUMENTS
+/skill:ds-plan-loop $ARGUMENTS

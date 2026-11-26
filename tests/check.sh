@@ -9,14 +9,12 @@ for f in crew/skills/crew-*/SKILL.md; do
   grep -q '^description:' "$f" || bad "$f: missing description:"
 done
 grep -q '^disable-model-invocation: true' crew/skills/crew-brainstorm/SKILL.md || bad "crew-brainstorm: missing disable-model-invocation: true"
-grep -q '^disable-model-invocation: true' crew/skills/crew-plan/SKILL.md || bad "crew-plan: missing disable-model-invocation: true"
-grep -q '^disable-model-invocation:' crew/skills/crew-orchestrate/SKILL.md && bad "crew-orchestrate: must not carry disable-model-invocation"
+grep -q '^disable-model-invocation:' crew/skills/crew-observe/SKILL.md && bad "crew-observe: must not carry disable-model-invocation"
 for f in crew/agents/*.md; do
   grep -q '^model:' "$f" || bad "$f: missing model:"
   grep -q '^thinking:' "$f" || bad "$f: missing thinking:"
   grep -q '^skills:' "$f" || bad "$f: missing skills:"
 done
-grep -Fq 'verify: <cmd> — live: <cmd | n/a: reason>' crew/skills/crew-plan/SKILL.md || bad "crew-plan: template missing verify/live shape"
 if grep -rq 'opencode-go/' crew/skills/ crew/prompts/ crew/extension/; then bad "model slug outside crew/agents frontmatter"; fi
 if [ -f .crew/tickets.md ] && grep -Eq '^- \[ \].*— status: done' .crew/tickets.md; then bad "tickets: open checkbox with status: done"; fi
 if [ -f .crew/tickets.md ]; then
@@ -31,16 +29,21 @@ if [ -f .crew/tickets.md ]; then
     case "$vocab" in *" $w "*) ;; *) bad "tickets: status '$w' not one of pending|running|done|blocked|gap (fix the token)" ;; esac
   done < <(grep -o '— status: [A-Za-z]*' .crew/tickets.md | cut -d' ' -f3)
 fi
-for f in crew/skills/crew-plan/SKILL.md crew/skills/crew-orchestrate/SKILL.md; do
-  grep -Fq 'pending | running | done | blocked | gap' "$f" || bad "$f: status vocabulary must read 'pending | running | done | blocked | gap'"
-done
+# the bootstrap must name every role with its thinking level
 for f in crew/agents/*.md; do
   n=$(sed -n 's/^name: *//p' "$f" | head -1); t=$(sed -n 's/^thinking: *//p' "$f" | head -1)
   if [ -z "$n" ] || [ -z "$t" ]; then bad "$f: missing name:/thinking: pair"; continue; fi
-  for d in crew/skills/crew-orchestrate/SKILL.md crew/extension/crew.ts; do
-    grep -Eq "$n $t([^A-Za-z]|\$)" "$d" || bad "$d: missing '$n $t' from crew/agents/$n.md frontmatter (state it as '$n $t')"
-  done
+  grep -Eq "$n $t([^A-Za-z]|\$)" crew/extension/crew.ts || bad "crew/extension/crew.ts: missing '$n $t' from crew/agents/$n.md frontmatter (state it as '$n $t')"
 done
+# looping is owned by the pi-deepseek-stack package now; this repo keeps brainstorm + observe
+repl=$(jq -r '.packages[]? | select(test("pi-deepseek"))' "$HOME/.pi/agent/settings.json" 2>/dev/null | head -1)
+if [ -z "$repl" ]; then
+  bad "replacement pack missing: pi-deepseek-stack is not in ~/.pi/agent/settings.json packages"
+else
+  case "$repl" in /*) p="$repl" ;; *) p="$HOME/.pi/agent/$repl" ;; esac
+  [ -f "$p/skills/ds-plan-loop/SKILL.md" ] || bad "replacement pack missing: $p/skills/ds-plan-loop/SKILL.md not found"
+fi
+if ! grep -q 'skill:ds-plan-loop' crew/extension/crew.ts; then bad "crew/extension/crew.ts: bootstrap does not point at /skill:ds-plan-loop"; fi
 if [ "$nodrift" -eq 0 ]; then
   while IFS= read -r f; do
     i="${f#crew/}"; i="${i/extension\//extensions/}"
