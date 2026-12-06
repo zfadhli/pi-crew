@@ -12,16 +12,14 @@ cd "$d"
 run(){ timeout 300 pi -p --no-session "$1"; }
 printf '#!/bin/sh\necho hello\n' > demo.sh
 chmod +x demo.sh
-# planning is owned by the replacement pack now
-if run "/skill:ds-plan-loop add a --dry-run flag to demo.sh; acceptance: demo.sh --dry-run prints the actions it would take and exits 0 without side effects; out of scope: anything else; write the plan now." >/dev/null 2>&1 \
-  && [ -s PLAN.md ] \
-  && grep -qE '^([0-9]+\.|- |#+ )' PLAN.md; then
-  echo "PASS: plan scratch run"
+# the gesture must reach a playbook, not a /skill: indirection
+if run "/plan add a --dry-run flag to demo.sh: acceptance is demo.sh --dry-run printing the actions it would take and exiting 0; out of scope is anything else." 2>/dev/null | grep -qiE 'multi-phase|playbook|ticket|ledger'; then
+  echo "PASS: /plan gesture"
 else
-  echo "FAIL: plan scratch run"; fail=1
+  echo "FAIL: /plan gesture"; fail=1
 fi
-out=$(run "answer ONLY from your current skill catalog whether skills named crew-brainstorm, crew-observe and ds-plan-loop are available, in the exact form crew-brainstorm=<yes|no> crew-observe=<yes|no> ds-plan-loop=<yes|no>. Answer only about those exact names." 2>/dev/null || true)
-if echo "$out" | grep -q 'crew-brainstorm=no crew-observe=yes ds-plan-loop=yes'; then
+out=$(run "answer ONLY from your current skill catalog whether skills named crew-brainstorm and crew-observe are available, in the exact form crew-brainstorm=<yes|no> crew-observe=<yes|no>. Answer only about those exact names." 2>/dev/null || true)
+if echo "$out" | grep -q 'crew-brainstorm=no crew-observe=yes'; then
   echo "PASS: catalog probe"
 else
   echo "FAIL: catalog probe (got: $out)"; fail=1

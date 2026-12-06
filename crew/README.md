@@ -12,7 +12,7 @@ Superpowers-lite skills + omo-slim-style background orchestration for [Pi](https
 
 Workflow: `/brainstorm` → `/plan` → `/go`. Durable per-project state lives in `.crew/` at the target repo root: `spec.md` (destination: problem, acceptance criteria, out of scope), `tickets.md` (journey + live ledger the orchestrator resumes on), `GLOSSARY.md` (vocabulary), `adr/` (gated decisions), `research/` (load-bearing recon notes). Only the main session writes `.crew/` — dispatched subagents report evidence, never write. Claims need evidence.
 
-**Scope, after 2026-02-13:** the looping skills (`crew-plan`, `crew-build`, `crew-review`, `crew-debug`, `crew-scout`, `crew-orchestrate`) were removed from this repo. They are owned by the `pi-deepseek-stack` package: `ds-plan-loop`, `ds-tdd`, `ds-review-loop`, `ds-verify-loop`, `ds-unstick`, `ds-blast-radius`, plus the read-only `ds-reviewer` / `ds-verifier` agents and the `jury` / `best-of-n` / `swarm` workflows. This repo keeps two skills: `crew-brainstorm` (design divergence) and `crew-observe` (image delegation), and the bootstrap contract in `extension/crew.ts`.
+**Scope, after 2026-02-13 (amended by t35):** the looping skills (`crew-plan`, `crew-build`, `crew-review`, `crew-debug`, `crew-scout`, `crew-orchestrate`) are not in this repo. Planning and execution route through the installed `pi-poteto` package: the `/plan` gesture names the `multi-phase-plan` playbook, `/go` names `autonomous-run`, and `tests/check.sh` fails if a shipped `/skill:` ref names a skill that is not installed. This repo ships two skills — `crew-brainstorm` (design divergence) and `crew-observe` (image delegation) — plus the four role agents and the bootstrap contract in `extension/crew.ts`.
 
 ## Install
 
@@ -54,18 +54,18 @@ Endpoint/key unknown at time of writing — if opencode-go isn't OpenAI-compatib
 ## Customize
 
 - **Change a role's model or thinking level**: edit the `model:` / `thinking:` lines in `~/.pi/agent/agents/<role>.md` (orchestrator: `/model` + `/thinking`), then `/reload`. Levels are pinned per agent; a dispatch-time `thinking` param overrides only when deliberate.
-- **Orchestration policy**: `~/.pi/agent/extensions/crew.ts` (the injected `crew active` block) plus the pi-deepseek-stack skills it names — `ds-plan-loop` for planning and execution, `ds-verify-loop` + `@ds-verifier` for proof, the `jury` / `swarm` / `best-of-n` workflows for fan-out.
+- **Orchestration policy**: `~/.pi/agent/extensions/crew.ts` (the injected `crew active` block) routes `plan -> /plan` and `execute -> /go`, both poteto playbooks; proof and review stay evidence-first (each claim carries the command output that proves it).
 - **Dispatch limits**: if the provider throttles, lower the slice count in a `swarm` invocation (`args.subtasks`) or add a wave-size rule to the `.crew/tickets.md` ledger prose.
 
 ## Verify (smoke)
 
 1. `pi --extension ./extension/crew.ts -p "quote the crew system prompt section"` → `CREW-OK crew active …`
 2. `/crew` → 4 roles with models, 2 skills.
-3. `/go <small goal>` → loads `ds-plan-loop`, which writes `PLAN.md` with one acceptance check per step. Independent slices go to the `swarm` workflow instead.
+3. `/go <small goal>` → runs the poteto `autonomous-run` playbook, one verified step at a time. Ledger rows land in `.crew/tickets.md` with `verify:` and `live:` fields.
 4. Review gate: TWO children dispatched in one message — `sage` (Spec axis: diff vs `.crew/spec.md` + ticket acceptance) and `scout` (Standards axis: repo conventions, test quality, root-cause, secrets/debris); CRITICALs become new tickets.
 5. Retro: run closes by editing the *project's* `AGENTS.md` (most severe first, diff shown) — never crew's own skills/agents.
 
-Note: `/brainstorm` is user-gesture only (`disable-model-invocation: true`); `/plan` and `/go` force `ds-plan-loop`, which stays model-invocable.
+Note: `/brainstorm` is user-gesture only (`disable-model-invocation: true`); `/plan` and `/go` are thin prompt templates that name a poteto playbook, so they work with no skill installed.
 
 Harness: `bash tests/check.sh` (fast invariants + drift) and `bash tests/smoke.sh` (needs installed copies synced first; costs model calls).
 
@@ -75,7 +75,7 @@ Harness: `bash tests/check.sh` (fast invariants + drift) and `bash tests/smoke.s
 crew/
 ├── extension/crew.ts   # bootstrap section + /crew status (only TS)
 ├── agents/*.md         # role → model pins (the routing table)
-├── skills/crew-*/      # 2 skills: brainstorm, observe — loops live in the pi-deepseek-stack package
+├── skills/crew-*/      # 2 skills: brainstorm, observe — loops route to poteto playbooks
 ├── prompts/            # /brainstorm /plan /go — thin wrappers forcing the skill
 └── DESIGN.md lives in the repo root
 ```

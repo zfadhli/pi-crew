@@ -14,7 +14,7 @@ Refine a rough idea into a design worth planning. No code yet.
 2. Diverge: sketch 2–3 structurally distinct approaches (not point tweaks). One line each on what it optimizes for and what it costs.
 3. Converge: recommend one, name the decisive tradeoff, and integrate the user's picks from each round.
 4. Present the design in short sections sized to actually read: shape, data/API surface, edge cases, what we are deliberately NOT building.
-5. Get explicit sign-off. Then hand off: "design approved → `/skill:ds-plan-loop`".
+5. Get explicit sign-off. Then hand off: "design approved → `/plan`".
 
 ## Durable artifacts (.crew/)
 

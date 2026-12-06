@@ -1,8 +1,7 @@
 ---
-description: Execute the approved plan one verified step at a time (ds-plan-loop)
+description: Execute an approved plan one verified step at a time (poteto autonomous-run)
 argument-hint: "<goal or plan reference>"
 ---
-/skill:ds-plan-loop $ARGUMENTS
+Run the poteto `autonomous-run` playbook: call `poteto_playbook` with `name: autonomous-run`, then execute:
 
-Independent parallel slices? Use the swarm workflow instead of the loop:
-`swarm` with args `{ "task": "<goal>", "write": true, "checks": "<command>" }`.
+$ARGUMENTS

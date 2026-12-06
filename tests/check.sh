@@ -35,15 +35,24 @@ for f in crew/agents/*.md; do
   if [ -z "$n" ] || [ -z "$t" ]; then bad "$f: missing name:/thinking: pair"; continue; fi
   grep -Eq "$n $t([^A-Za-z]|\$)" crew/extension/crew.ts || bad "crew/extension/crew.ts: missing '$n $t' from crew/agents/$n.md frontmatter (state it as '$n $t')"
 done
-# looping is owned by the pi-deepseek-stack package now; this repo keeps brainstorm + observe
-repl=$(jq -r '.packages[]? | select(test("pi-deepseek"))' "$HOME/.pi/agent/settings.json" 2>/dev/null | head -1)
-if [ -z "$repl" ]; then
-  bad "replacement pack missing: pi-deepseek-stack is not in ~/.pi/agent/settings.json packages"
-else
-  case "$repl" in /*) p="$repl" ;; *) p="$HOME/.pi/agent/$repl" ;; esac
-  [ -f "$p/skills/ds-plan-loop/SKILL.md" ] || bad "replacement pack missing: $p/skills/ds-plan-loop/SKILL.md not found"
-fi
-if ! grep -q 'skill:ds-plan-loop' crew/extension/crew.ts; then bad "crew/extension/crew.ts: bootstrap does not point at /skill:ds-plan-loop"; fi
+# a shipped /skill: ref that names an uninstalled skill is inert: the pipeline expands it
+# to literal text and the turn silently does nothing (t35). Assert every ref resolves.
+roots=("$HOME/.pi/agent/skills" "$HOME/.agents/skills")
+while IFS= read -r p; do
+  case "$p" in /*) ;; *) p="$HOME/.pi/agent/$p" ;; esac
+  if [ -d "$p/skills" ]; then roots+=("$p/skills"); fi
+done < <(jq -r '.packages[]?' "$HOME/.pi/agent/settings.json" 2>/dev/null || true)
+# known limit: npm:/git: packages resolve to remote cache paths this gate does not walk
+for ref in $(grep -rho 'skill:[a-zA-Z0-9_.-]*' crew/ | cut -d: -f2 | sort -u); do
+  ok=0
+  for r in "${roots[@]}"; do if [ -f "$r/$ref/SKILL.md" ]; then ok=1; break; fi; done
+  [ "$ok" -eq 1 ] || bad "dangling /skill:$ref: no SKILL.md under ~/.pi/agent/skills, ~/.agents/skills, or a registered package"
+done
+# the gestures must name a route that exists, or /plan and /go do nothing
+for g in plan go; do
+  grep -q "^/skill:" "crew/prompts/$g.md" && bad "crew/prompts/$g.md: indirection to a skill; route names a playbook instead"
+done
+grep -q 'plan -> /plan' crew/extension/crew.ts || bad "crew/extension/crew.ts: bootstrap does not route plan -> /plan"
 if [ "$nodrift" -eq 0 ]; then
   while IFS= read -r f; do
     i="${f#crew/}"; i="${i/extension\//extensions/}"

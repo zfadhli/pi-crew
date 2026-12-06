@@ -1,7 +1,8 @@
 ---
 name: sage
 description: Strong-reasoning specialist for hard debugging, architecture decisions, and design review. Use when the problem needs careful analysis rather than speed.
-tools: read, grep, find, ls, bash
+tools: read, bash, ext:pi-fff, ext:pi-lens/symbol_search, ext:pi-lens/module_report, ext:pi-lens/project_report, ext:pi-lens/read_symbol, ext:pi-lens/read_enclosing, ext:pi-lens/lens_diagnostics
+disallowed_tools: memory_add, memory_replace, memory_remove, skill_manage
 model: opencode-go/deepseek-v4.1-flash
 thinking: max
 max_turns: 30

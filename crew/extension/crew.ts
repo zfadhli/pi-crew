@@ -14,7 +14,7 @@ const ROLES = ["scout", "sage", "smith", "lens"] as const;
 const BOOTSTRAP = `crew active
 roles: @scout research/verify · @sage debug/reason · @smith build · @lens vision
 thinking: scout low · smith max · sage max · lens low (orchestrator: high)
-protocol: plan -> /skill:ds-plan-loop; prove -> /skill:ds-verify-loop + @ds-verifier; review -> /skill:ds-review-loop or workflow jury; fan-out -> workflow swarm or best-of-n; ledger -> dispatch background tasks in parallel, reconcile each terminal result; claims need evidence; images -> @lens (you may not see them).
+protocol: plan -> /plan (poteto multi-phase-plan); execute -> /go (poteto autonomous-run); ledger -> dispatch background tasks in parallel, reconcile each terminal result; claims need evidence; images -> @lens (you may not see them).
 state: .crew/tickets.md — open checkboxes → resume before dispatching
 artifacts: .crew/{spec.md,tickets.md,GLOSSARY.md} + adr/ + research/ — main session writes only`;
 
